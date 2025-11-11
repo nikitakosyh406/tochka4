@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: tochka_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123Admin456!
+      POSTGRES_DB: db
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tochka_app
+    env_file:
+      - src/config/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123Admin456!
+      POSTGRES_DB: db
+      SECRET_KEY: zmnzy9&rnj%@9r@q(m9at+z1r0!x1en68v^)$wyp!5%a#
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:80"
+    restart: unless-stopped
+
+volumes:
+  db_data:
